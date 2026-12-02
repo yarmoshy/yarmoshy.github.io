@@ -6,6 +6,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script id="test-standalone-fix">
+// Test page only: launched from the iPhone home screen, iOS draws the page under
+// the status bar but still reports the window short by the status bar's height,
+// leaving a strip at the bottom. Report the full screen instead.
+(function () {
+  if (!window.navigator.standalone) return;
+  function fullH() { var land = window.matchMedia("(orientation: landscape)").matches;
+    return land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); }
+  try { Object.defineProperty(window, "innerHeight", { configurable: true, get: fullH }); } catch (e) {}
+  function fit() { var h = fullH() + "px"; document.documentElement.style.height = h; if (document.body) document.body.style.height = h; }
+  fit(); document.addEventListener("DOMContentLoaded", fit); window.addEventListener("resize", fit);
+})();
+</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
